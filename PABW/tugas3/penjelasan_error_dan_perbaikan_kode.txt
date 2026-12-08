@@ -1,0 +1,102 @@
+Nama      : Alika Rizqya Utami
+NPM	  : 2514101034
+Kelas     : 3B
+Praktikum : PABW
+
+Berikut adalah analisis lengkap mengenai error yang terdapat pada keempat file dalam modul tugas, uraian pesan error-nya, cara memperbaiki, serta kode lengkap yang sudah diperbaiki.
+
+1. FILE: Form-daftar.php (Front-End HTML)
+A. Error yang Teridentifikasi:
+   1. Penulisan tag deklarasi dokumen salah: `<DOCTYPE >` seharusnya `<!DOCTYPE html>`.
+   2. Penempatan tag `<title>` salah: Berada di dalam `<body>`, seharusnya di dalam `<head>`.
+   3. Penamaan file menggunakan huruf kapital di awal (`Form-daftar.php`), 
+      sebaiknya huruf kecil semua (`form-daftar.php`) mengikuti standar konvensi 
+      penamaan file web agar tidak bermasalah di server berbasis Linux (case-sensitive).
+   4. Terdapat tag `<p></p>` kosong yang tidak diperlukan.
+
+B. Dampak / Error Message:
+   - Pada browser modern, kesalahan struktur HTML tidak memunculkan fatal error 
+     layaknya PHP, namun browser akan masuk ke mode "Quirks Mode" yang dapat 
+     merusak tata letak CSS dan tidak valid menurut standar W3C HTML5.
+
+C. Cara Memperbaiki:
+   - Ubah `<DOCTYPE >` menjadi `<!DOCTYPE html>`.
+   - Pindahkan `<title>Formulir Pendaftaran Siswa Baru | SMK Coding</title>` ke dalam `<head>`.
+   - Hapus tag `<p></p>` yang kosong dan rapikan indentasi kode.
+
+2. FILE: koneksi.php (Koneksi Database)
+A. Error yang Teridentifikasi:
+   1. Terdapat tag penutup PHP `?>` di baris paling atas sebelum tag pembuka `<?php`.
+   2. Kesalahan penempatan kurung kurawal `{}` pada blok kondisi `if(!$db)`. 
+      Fungsi `die(...)` berada di luar blok `if`, sehingga meskipun koneksi 
+      berhasil, program akan langsung berhenti (mati) dan menampilkan pesan gagal.
+   3. Kredensial password default XAMPP/Laragon biasanya kosong (`""`), bukan `"12345"`.
+   4. Tidak ada tag penutup `?>` (opsional di file khusus PHP, namun blok `if` 
+      harus ditutup dengan benar).
+
+B. Error Message yang Muncul:
+   - Jika koneksi berhasil: Akan tetap muncul teks `Gagal terhubung dengan database: ` 
+     tanpa keterangan error MySQL karena `die()` dieksekusi di luar `if`.
+   - Jika password salah: `Warning: mysqli_connect(): (HY000/1045): Access denied for user 'root'@'localhost' (using password: YES)`
+
+C. Cara Memperbaiki:
+   - Hapus `?>` di baris pertama.
+   - Masukkan baris `die("Gagal terhubung dengan database: " . mysqli_connect_error());` 
+     ke dalam kurung kurawal `if(!$db) { ... }`.
+   - Sesuaikan `$password = "";` (jika menggunakan XAMPP standar).
+
+3. FILE: proses-pendaftaran-2.php (Pemrosesan Data)
+A. Error yang Teridentifikasi:
+   1. Tag penutup PHP `?>` diletakkan terlalu cepat di tengah-tengah kode (setelah 
+      baris `$jk = $_POST['jenis_kelamin'];`), menyebabkan kode PHP di bawahnya 
+      terbaca sebagai teks biasa (HTML).
+   2. Penulisan variabel `$sekolah` kurang tanda dolar (`$`), tertulis `sekolah = ...`.
+   3. Kesalahan sintaks SQL pada query `INSERT`: Menggunakan kata kunci `VALUE` 
+      (sebaiknya `VALUES` untuk standar SQL yang konsisten).
+   4. Kesalahan logika percabangan `if($query)` dan `else`:
+      - Blok `if($query) { }` dibiarkan kosong.
+      - Kedua perintah `header('Location: ...')` malah dimasukkan ke dalam blok `else`.
+      - Akibatnya, jika data berhasil disimpan, halaman hanya blank putih. Jika 
+        gagal, terjadi bentrok dua fungsi `header()` sekaligus.
+   5. Typo nama file redirect pada kondisi gagal: tertulis `indek.ph`, seharusnya `index.php`.
+   6. Kesalahan penempatan `die("Akses dilarang...");` yang diletakkan di luar blok 
+      `else` milik `if(isset($_POST['daftar']))`, sehingga kode ini akan selalu 
+      dieksekusi jika redirect gagal.
+   7. Kerentanan keamanan SQL Injection karena input user langsung dimasukkan ke query 
+      tanpa sanitasi (`mysqli_real_escape_string` atau Prepared Statements).
+
+B. Error Message yang Muncul:
+   - `Parse error: syntax error, unexpected '=' in proses-pendaftaran-2.php` (akibat variabel `sekolah` tanpa `$`).
+   - `Warning: Cannot modify header information - headers already sent` (akibat teks PHP di luar tag `<?php` tercetak ke layar sebelum fungsi `header()` dipanggil).
+
+C. Cara Memperbaiki:
+   - Hapus tag `?>` yang berada di tengah kode.
+   - Tambahkan tanda `$` pada variabel `$sekolah`.
+   - Pindahkan `header('Location: index.php?status=sukses');` ke dalam blok `if($query)`.
+   - Pindahkan `header('Location: index.php?status=gagal');` ke dalam blok `else` dan perbaiki typo `indek.ph` menjadi `index.php`.
+   - Masukkan `die("Akses dilarang...");` ke dalam blok `else` terluar.
+   - Tambahkan `mysqli_real_escape_string()` untuk keamanan dasar.
+
+4. FILE: calon_siswa.sql (Query Pembuatan Tabel Database)
+A. Error yang Teridentifikasi:
+   1. Nama tabel mengandung spasi tanpa backtick: `CREATE TABLE calon siswa` 
+      seharusnya `calon_siswa` (menggunakan underscore).
+   2. Penulisan `AUTO INCREMENT` tanpa underscore, seharusnya `AUTO_INCREMENT`.
+   3. Kolom `agama` kurang tanda backtick penutup: `` `agama VARCHAR(16) `` 
+      seharusnya `` `agama` VARCHAR(16) ``.
+   4. Nama kolom `sekolah asal` menggunakan spasi, sedangkan di file PHP 
+      dipanggil dengan nama `sekolah_asal` (menggunakan underscore).
+   5. Typo pada jenis collation: `'latinl swedish_ci'` (menggunakan huruf L kecil 
+      dan spasi), seharusnya `'latin1_swedish_ci'` (angka 1 dan underscore).
+   6. Penggunaan tanda minus pada engine: `ENGINE-InnoDB`, seharusnya tanda sama 
+      dengan `ENGINE=InnoDB`.
+   7. Format penulisan `AUTO INCREMENT $=13$` salah, seharusnya `AUTO_INCREMENT=13`.
+
+B. Error Message yang Muncul:
+   - `#1064 - You have an error in your SQL syntax; check the manual that corresponds to your MariaDB/MySQL server version for the right syntax to use near 'siswa (`id` INT (11) NOT NULL AUTO INCREMENT...' at line 1`
+   - Jika tabel berhasil dibuat dengan nama kolom `sekolah asal`, maka saat PHP 
+     dijalankan akan muncul error: `Unknown column 'sekolah_asal' in 'field list'`.
+
+C. Cara Memperbaiki:
+   - Ubah nama tabel menjadi `calon_siswa` dan kolom menjadi `sekolah_asal`.
+   - Perbaiki seluruh sintaks SQL (`AUTO_INCREMENT`, tanda backtick, `latin1_swedish_ci`, `ENGINE=InnoDB`).
